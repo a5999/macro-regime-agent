@@ -63,8 +63,8 @@ def test_perf_matches_independent_recompute(store):
 
 
 def test_cross_source_check_flags_mismatch(store):
-    r = v1_cross_source(store, tol=0.0001)
-    assert r["months"] > 100 and r["fail"] > 0   # 합성 자료는 서로 달라서 걸려야 정상
+    r = v1_cross_source(store, med_tol=0.0001)
+    assert r["days"] > 1000 and r["fail"] > 0   # 합성 자료는 서로 달라서 걸려야 정상
 
 
 def test_binomial():
@@ -83,3 +83,15 @@ def test_v3_conclusion_block():
     ok = "국면: 회복\n확신도: 중\n행동 시사점: ...\n틀렸다고 볼 조건: ..."
     assert v3_conclusion_block(ok)["fail"] == 0
     assert v3_conclusion_block("요약: 지표가 움직였다")["fail"] == 4
+
+
+def test_split_signal_averages_weights():
+    """v0.2: 한국 성장↑, 미국 성장↓면 회복과 둔화 배분의 평균."""
+    idx = pd.period_range("2000-01", "2003-12", freq="M").to_timestamp()
+    t = pd.Series(range(len(idx)), index=idx, dtype=float)
+    up = (0.0005 * t ** 2).map(math.exp)
+    down = (-0.0005 * t ** 2).map(math.exp)
+    flat = pd.Series(1.0, index=pd.bdate_range("2000-01-01", "2003-12-31"))
+    c = decide("2003-12-31", up, down, down, flat, flat)
+    assert (c.g_k, c.g_u, c.regime, c.confidence) == (1, -1, "회복", "하")
+    assert c.weights == (0.55, 0.45, 0.0)

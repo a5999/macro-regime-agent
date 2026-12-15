@@ -82,6 +82,14 @@ def decide(T, k_exp, u_ip, k_cpi, credit_daily, fx_daily, p=PARAMS) -> Call:
         conf = "중"
 
     eq, bd, cs = p["alloc"][regime]
+    # v0.2: 한·미 성장 신호가 엇갈리면(+1/-1) 두 후보 국면 배분의 평균을 쓴다.
+    # v0.1에서는 동률이면 한국을 따르게 해 미국 신호가 배분에 전혀 쓰이지 않았다(설계 구간 점검에서 발견).
+    split = g_k * g_u == -1
+    if split and p.get("split_average", True):
+        other = {(True, False): "회복", (True, True): "확장",
+                 (False, True): "스태그", (False, False): "둔화"}[(not growth_up, infl_up)]
+        o = p["alloc"][other]
+        eq, bd, cs = (eq + o[0]) / 2, (bd + o[1]) / 2, (cs + o[2]) / 2
     if stress:
         cut = min(p["stress_cut"], eq)
         eq, cs = eq - cut, cs + cut

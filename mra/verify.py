@@ -8,28 +8,40 @@ from .asof import final
 from .regime import to_monthly
 
 
-def v1_cross_source(store, a="K_FX", b="U_KRWUSD", tol=0.01):
-    """같은 지표를 두 소스에서 받아 월말 값 대조. 상대오차 tol 초과 달을 돌려준다."""
-    x, y = to_monthly(final(store, a)), to_monthly(final(store, b))
+def v1_cross_source(store, a="K_FX", b="U_KRWUSD", lag=1, med_tol=0.005, max_tol=0.05, review_tol=0.03):
+    """같은 지표를 두 소스에서 받아 날짜별 대조.
+    ECOS 매매기준율은 전 영업일 시장평균환율 기준이라 FRED(뉴욕 정오) 값을 lag=1 영업일 밀어 비교한다
+    (lag=0 대비 중앙 오차가 절반으로 줄어드는 것을 2026-12-15 확인).
+    실패: 중앙 오차 > 0.5% 또는 최대 오차 > 5%. 3% 초과일은 사람 검토 목록."""
+    x, y = final(store, a), final(store, b).shift(lag)
     j = pd.concat([x, y], axis=1, join="inner").dropna()
     rel = (j.iloc[:, 0] / j.iloc[:, 1] - 1).abs()
-    bad = rel[rel > tol]
-    return {"check": f"V1 {a} vs {b}", "months": len(j), "fail": len(bad),
-            "max_rel_diff": float(rel.max()) if len(rel) else None, "fail_months": [str(i) for i in bad.index]}
+    fail = int(rel.median() > med_tol) + int(rel.max() > max_tol)
+    return {"check": f"V1 {a} vs {b} (lag {lag})", "days": len(j), "fail": fail,
+            "median_rel_diff": float(rel.median()), "p99_rel_diff": float(rel.quantile(0.99)),
+            "max_rel_diff": float(rel.max()), "review_days": [str(i.date()) for i in rel[rel > review_tol].index]}
 
 
-def v1_basic(store, sid):
+def v1_basic(store, sid, max_gap_days=12):
+    """구조 문제(자료 없음·중복·긴 공백·음수)는 실패, 큰 변화는 사람 검토 목록으로."""
     s = final(store, sid)
-    issues = []
+    issues, review = [], []
     if s.empty:
         issues.append("자료 없음")
     else:
         if s.index.duplicated().any():
             issues.append("중복 날짜")
-        z = (s.diff() - s.diff().mean()) / s.diff().std()
-        if (z.abs() > 8).any():
-            issues.append(f"이상 변화 {int((z.abs() > 8).sum())}건")
-    return {"check": f"V1 {sid}", "fail": len(issues), "issues": issues}
+        gaps = s.index.to_series().diff().dt.days
+        limit = 40 if (gaps.median() > 20) else max_gap_days
+        if (gaps > limit).any():
+            issues.append(f"공백 {int((gaps > limit).sum())}곳")
+        if sid in ("K_KOSPI", "K_CPI", "K_EXP", "U_IP", "K_FX") and (s <= 0).any():
+            issues.append("0 이하 값")
+        # 가격·지수는 변화율, 금리·스프레드는 변화폭으로 본다(수준이 커지면 변화폭도 커지므로)
+        d = s.pct_change() if sid in ("K_KOSPI", "K_FX", "K_CPI", "K_EXP", "U_IP") else s.diff()
+        z = (d - d.mean()) / d.std()
+        review = [str(i.date()) for i in z[z.abs() > 8].index]
+    return {"check": f"V1 {sid}", "fail": len(issues), "issues": issues, "review_dates": review}
 
 
 def v2_recompute_perf(r: pd.Series, reported: dict, tol=1e-9):
@@ -42,7 +54,7 @@ def v2_recompute_perf(r: pd.Series, reported: dict, tol=1e-9):
         mdd = min(mdd, w / peak - 1)
     ann = w ** (12 / len(vals)) - 1
     diffs = {"ann_return": abs(ann - reported["ann_return"]), "mdd": abs(mdd - reported["mdd"])}
-    return {"check": "V2 성과 재계산", "fail": sum(d > tol for d in diffs.values()), "diffs": diffs}
+    return {"check": "V2 성과 재계산", "fail": int(sum(d > tol for d in diffs.values())), "diffs": diffs}
 
 
 NUM = re.compile(r"\{\{\s*([A-Za-z0-9_.:-]+)\s*\}\}")

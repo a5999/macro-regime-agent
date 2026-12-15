@@ -49,6 +49,7 @@ def simulate(calls, rets: pd.DataFrame, p=PARAMS) -> pd.DataFrame:
         r = rets.loc[nxt, ["eq", "bd", "cs"]].to_numpy()
         cost = p["tcost"] * np.abs(w - prev_w).sum()
         rows.append({"month": nxt, "regime": c.regime, "strat": float(w @ r) - cost,
+                     "w_eq": w[0], "w_bd": w[1], "w_cs": w[2], "r_cs": r[2],
                      "b6040": 0.6 * r[0] + 0.4 * r[1], "eq": r[0], "bd": r[1]})
         prev_w = w
     return pd.DataFrame(rows).set_index("month")
@@ -91,3 +92,10 @@ def hit_rate(calls, rets: pd.DataFrame, horizon=3) -> dict:
     base_rate = max(base / n, 1 - base / n)   # 항상 다수 쪽만 찍었을 때
     return {"n": n, "hits": hits, "hit_rate": hits / n, "base_rate": base_rate,
             "p_value": binom_p_greater(hits, n, base_rate)}
+
+
+def static_mix(sim: pd.DataFrame) -> pd.Series:
+    """전략의 '평균 비중'을 매달 고정해 들고 간 기준선. 전략이 이를 이기지 못하면
+    성과는 국면 판단(타이밍)이 아니라 자산 구성 덕분이다."""
+    we, wb, wc = sim["w_eq"].mean(), sim["w_bd"].mean(), sim["w_cs"].mean()
+    return we * sim["eq"] + wb * sim["bd"] + wc * sim["r_cs"]

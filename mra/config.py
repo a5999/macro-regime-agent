@@ -1,4 +1,4 @@
-"""지표 정의. 규칙 문서 rules/v0.1_사전등록_규칙.md 2장과 1:1로 대응한다."""
+"""지표 정의. 규칙 문서 rules/사전등록_규칙.md 2장과 1:1로 대응한다."""
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -51,6 +51,7 @@ PARAMS = {
         "둔화": (0.3, 0.7, 0.0),
     },
     "stress_cut": 0.20,
+    "split_average": True,  # v0.2 추가: 한·미 성장 신호가 엇갈리면 두 국면 배분 평균
     "tcost": 0.001,
     "bond_duration": 2.8,
 }
