@@ -6,13 +6,13 @@ import os
 
 import requests
 
+from . import keys
+
 BASE = "https://api.stlouisfed.org/fred/series/observations"
 
 
 def fetch_into(store, series, start, end):
-    key = os.environ.get("FRED_API_KEY")
-    if not key:
-        raise RuntimeError("환경변수 FRED_API_KEY가 없습니다.")
+    key = keys.get("FRED_API_KEY")
     params = {"series_id": series.code, "api_key": key, "file_type": "json",
               "observation_start": start, "observation_end": end, "limit": 100000}
     if series.vintage:

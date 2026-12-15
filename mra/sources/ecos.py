@@ -3,14 +3,13 @@ import os
 
 import requests
 
+from . import keys
+
 BASE = "https://ecos.bok.or.kr/api"
 
 
 def _key():
-    k = os.environ.get("ECOS_API_KEY")
-    if not k:
-        raise RuntimeError("환경변수 ECOS_API_KEY가 없습니다.")
-    return k
+    return keys.get("ECOS_API_KEY")
 
 
 def statistic_search(stat_code, cycle, start, end, item="", n=100000):

@@ -15,10 +15,10 @@ class Series:
     role: str = "core"           # core | aux | scoring | verify
 
 
-# ECOS 통계코드는 '후보'. 1단계 첫날 ECOS 통계표 검색으로 확정 후 이 표만 고친다.
+# ECOS 통계코드: 2026-12-15 ECOS 통계표·항목 검색으로 확정
 SERIES = [
     Series("K_CPI", "ecos", "901Y009", "M", item="0", pub_lag_months=1),
-    Series("K_EXP", "ecos", "TBD", "M", item="TBD", pub_lag_months=1),
+    Series("K_EXP", "ecos", "901Y118", "M", item="T002", pub_lag_months=1),
     Series("K_CLI", "ecos", "901Y067", "M", item="I16E", pub_lag_months=2, role="aux"),
     Series("K_GB3", "ecos", "817Y002", "D", item="010200000", role="scoring"),
     Series("K_GB10", "ecos", "817Y002", "D", item="010210000", role="aux"),
