@@ -76,6 +76,6 @@ REQUIRED = ("국면", "확신도", "행동 시사점", "틀렸다고 볼 조건"
 
 
 def v3_conclusion_block(text: str):
-    head = text[:800]
+    head = text[:1500]
     missing = [k for k in REQUIRED if k not in head]
     return {"check": "V3 결론 필수 칸", "fail": len(missing), "missing": missing}

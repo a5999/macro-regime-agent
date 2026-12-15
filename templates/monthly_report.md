@@ -1,48 +1,65 @@
 # 매크로 국면 리포트 · {{label:month}} 판단
 
-> 교육·연구 목적의 모의 판단이며 투자 권유가 아닙니다. 모든 숫자는 Fact Store에서 자동으로 채워졌습니다 (실행 {{label:run}}).
+> 교육·연구 목적의 모의 판단이며 투자 권유가 아닙니다. 모든 숫자는 숫자 저장소(Fact Store)에서 자동으로 채워졌습니다 (코드 버전 {{label:run}}).
 
-## 결론
-- **국면**: {{label:regime}} (한국 수출 {{label:g_k}}, 미국 산업생산 {{label:g_u}}, 한국 물가 {{label:infl}}, 금융여건 {{label:stress}})
-- **확신도**: {{label:confidence}}
-- **행동 시사점**: 규칙상 모의 배분은 주식 {{live.w_eq:pctv}}, 채권 {{live.w_bd:pctv}}, 현금 {{live.w_cs:pctv}}입니다. 다만 이 배분표를 그대로 따르는 것은 근거가 부족합니다. 홀드아웃 검증에서 이 규칙의 위험 대비 성과(샤프 {{holdout.strat_sharpe:f2}})는 60/40 고정 배분({{holdout.b6040_sharpe:f2}})보다 낮았습니다. 그래서 실무 판단으로 쓴다면 "60/40에서 어느 쪽으로 기울일지"의 참고 근거 정도로만 쓰는 것이 맞습니다.
-- **틀렸다고 볼 조건**: 다음 달 성장(한국 수출·미국 산업생산)이나 물가의 방향 신호가 바뀌거나, Baa 신용스프레드가 경보선({{live.credit_p80:f2}}%p, 현재 {{live.credit:f2}}%p)을 넘으면 판단을 바꿉니다. 다음 {{rule.window:int}}개월 동안 주식이 채권보다 못하면 이번 판단은 오답으로 기록합니다.
+## 개요
+- **국면**: **{{label:regime}}**. {{label:regime_plain}}
+- **확신도**: {{label:confidence}}. {{label:confidence_plain}}
+- **행동 시사점**: 기본 배분(주식 60 : 채권 40)에서 {{label:tilt}} 기울이는 근거로 씁니다. 규칙이 계산한 모의 배분은 주식 {{live.w_eq:pctv}}, 채권 {{live.w_bd:pctv}}, 현금 {{live.w_cs:pctv}}이지만, 과거 검증에서 이 배분표를 그대로 따랐을 때의 성과가 60/40보다 낮았기 때문에 방향만 참고합니다.
+- **틀렸다고 볼 조건**: 다음 달 성장이나 물가의 방향이 바뀌거나, 회사채 위험 프리미엄(신용스프레드)이 경보선을 넘으면 판단을 바꿉니다. 앞으로 {{rule.window:int}}개월 동안 주식이 채권보다 못하면 이번 판단은 오답으로 기록합니다.
 
-## 가장 크게 움직인 지표
-과거 변동 폭 대비 가장 크게 움직인 지표는 **{{label:mover_name}}**입니다. {{rule.window:int}}개월 평균이 {{live.MOVER_prev3m:pctv}}에서 {{live.MOVER_3m:pctv}}로 {{label:mover_dir}} (변화 크기 {{live.MOVER_z:f2}} 표준편차).
+## 1. 이번 달에 무엇을 봤고, 왜 이렇게 판단했나
+이 에이전트는 경기를 두 가지 질문으로 나눠 봅니다. **경기가 좋아지고 있나(성장)**, **물가 오름세가 세지고 있나(물가)**. 각 지표는 "작년 같은 달보다 몇 % 늘었나(전년비)"로 바꾼 뒤, 최근 {{rule.window:int}}개월 평균이 그 전 {{rule.window:int}}개월 평균보다 높아졌는지로 방향을 정합니다. 한 달 치 숫자는 들쭉날쭉하기 때문에 석 달씩 묶어 흐름을 봅니다.
 
-| 지표 | 최신 | {{rule.window:int}}개월 평균 | 직전 {{rule.window:int}}개월 | 방향 |
-|---|---|---|---|---|
-| 한국 수출 전년비 | {{live.k_exp_yoy:pctv}} | {{live.k_exp_yoy_3m:pctv}} | {{live.k_exp_yoy_prev3m:pctv}} | {{label:g_k}} |
-| 미국 산업생산 전년비 (당시 발표값) | {{live.u_ip_yoy:pctv}} | {{live.u_ip_yoy_3m:pctv}} | {{live.u_ip_yoy_prev3m:pctv}} | {{label:g_u}} |
-| 한국 소비자물가 전년비 | {{live.k_cpi_yoy:pctv}} | {{live.k_cpi_yoy_3m:pctv}} | {{live.k_cpi_yoy_prev3m:pctv}} | {{label:infl}} |
-| 원/달러 {{rule.window:int}}개월 변화 | {{live.fx_3m:pctv}} | | | 경보 없음 |
+**성장: {{label:growth_plain}}**
+- 한국 수출은 작년보다 {{live.k_exp_yoy:pctv}} 늘었습니다. 최근 {{rule.window:int}}개월 평균 증가율이 {{live.k_exp_yoy_prev3m:pctv}}에서 {{live.k_exp_yoy_3m:pctv}}로 바뀌어 방향은 **{{label:g_k}}**입니다.
+- 미국 산업생산(공장·광산·전력 생산량)은 작년보다 {{live.u_ip_yoy:pctv}} 늘었고, 같은 방식으로 본 방향은 **{{label:g_u}}**입니다. 미국 숫자는 나중에 고쳐지는 경우가 많아, 판단 시점에 실제로 발표돼 있던 값을 씁니다.
 
-## 이 규칙은 믿을 만한가: 의사 실시간 백테스트
-판단할 때마다 그 시점에 공개돼 있던 값만 썼습니다. 규칙은 홀드아웃(2016~2026) 실행 전에 GitHub에 먼저 올렸습니다.
+**물가: {{label:infl_plain}}**
+- 한국 소비자물가는 작년보다 {{live.k_cpi_yoy:pctv}} 올랐습니다. 최근 {{rule.window:int}}개월 평균 상승률이 {{live.k_cpi_yoy_prev3m:pctv}}에서 {{live.k_cpi_yoy_3m:pctv}}로 바뀌어 오름세는 **{{label:infl}}** 중입니다.
 
-| 항목 | 설계 구간 2005~2015 | **홀드아웃 2016~2026** |
+**금융시장 경보: {{label:stress}}**
+- 기업이 돈을 빌릴 때 국채보다 더 얹어 주는 이자(신용스프레드)가 현재 {{live.credit:f2}}%p로, 경보선 {{live.credit_p80:f2}}%p(최근 3년 중 상위 {{rule.credit_top:int}}% 수준)보다 {{label:credit_cmp}}.
+- 원/달러 환율은 석 달 동안 {{live.fx_3m:pctv}} 움직였습니다({{label:fx_dir}}). 경보 기준은 석 달 {{rule.fx_jump:pct}} 이상 상승(원화 급락)입니다.
+
+**이번 달 가장 눈에 띈 변화**는 {{label:mover_name}}입니다. 석 달 평균의 변화 폭이 평소 변화 크기(표준편차)의 {{live.MOVER_z:f2}}배로, {{label:rarity}} {{label:mover_plain}}
+
+**종합하면**, 성장은 {{label:growth_word}}, 물가는 {{label:infl_word}}이라서 네 가지 국면 중 **{{label:regime}}**에 해당합니다. {{label:regime_why}} 실제로 2016~2026년에 {{label:regime}}으로 판단한 {{holdout.regime_n.REGIME:int}}개월의 다음 달에는 주식이 채권보다 평균 {{holdout.regime_ex.REGIME:pp}} 더 올랐습니다.
+
+## 2. 이 판단을 얼마나 믿을 수 있나
+**어떻게 확인했나.** 2005년부터 지난달까지 매달 말로 돌아가, 그때 실제로 발표돼 있던 숫자만 가지고 똑같이 판단해 보고, 그 뒤 시장이 어떻게 움직였는지로 채점했습니다. 앞쪽 11년(2005~2015)은 규칙을 점검하는 데 썼고, 뒤쪽 11년(2016~2026)은 규칙을 GitHub에 먼저 올려 고정한 뒤 **딱 한 번만** 채점했습니다. 결과를 보고 규칙을 고치는 "끼워 맞추기"를 막기 위해서입니다.
+
+**국면 구분은 쓸모가 있었습니다.** 뒤쪽 11년 동안 "성장이 좋아진다"고 본 달의 다음 달에는 주식이 채권보다 평균 {{holdout.up_ex:pp}} 더 올랐고, "성장이 나빠진다"고 본 달에는 {{holdout.down_ex:pp}}였습니다. 판단이 맞는 방향을 가리켰다는 뜻입니다. 다만 우연히 이 정도 차이가 날 가능성(p값)이 {{holdout.spread_p:f2}}로, 통계에서 흔히 쓰는 기준(0.05)보다 커서 "확실하다"고 말할 단계는 아닙니다.
+
+**하지만 배분표를 그대로 따르면 손해였습니다.** 같은 기간 규칙대로 비중을 바꿨다면 위험 대비 수익(샤프 지수, 높을수록 좋음)이 {{holdout.strat_sharpe:f2}}로, 그냥 주식 60·채권 40을 들고 있는 것({{holdout.b6040_sharpe:f2}})보다 낮았습니다. 원인은 금융시장 경보였습니다. 경보가 켜진 직후 한 달 동안 주식이 채권보다 평균 {{holdout.ex_stress:pp}} 더 올랐는데, 규칙은 바로 그때 주식을 줄였습니다. 2008년처럼 위기가 길게 이어질 때는 경보가 도움이 됐지만(앞쪽 11년 {{design.ex_stress:pp}}), 2020년에는 신용스프레드가 3월에 정점을 찍고 내려오는데도 한동안 경보선 위에 머물러, 주가가 반등하는 내내 주식을 줄이고 있었습니다.
+
+**그래서 이 리포트는** 국면 판단을 "60/40에서 어느 쪽으로 살짝 기울일지"의 근거로만 쓰고, 배분표나 경보를 그대로 따르라고 권하지 않습니다. "신용스프레드가 정점을 지나 내려오기 시작하면 경보를 끈다" 같은 개선안은 과거 자료를 이미 봤기 때문에, 앞으로 매달 쌓이는 실제 기록으로만 검증합니다.
+
+## 3. 검증 기록
+- **데이터**: 원/달러를 한국은행과 미국 연준(FRED) 두 곳에서 따로 받아 날짜별로 대조했습니다(중앙 오차 {{v1.fx_median:pct2}}). 크게 튄 날은 사람이 실제 사건인지 확인합니다.
+- **계산**: 성과 지표를 별도 코드로 다시 계산하고, 국면 판단을 메인 엔진과 다른 코드로 다시 계산해 일치를 확인합니다.
+- **문장**: 이 리포트의 숫자는 모두 숫자 저장소에서 채워지며, 손으로 쓴 숫자가 있으면 발행이 막힙니다.
+- **사람**: 이례적인 변화가 있으면 실행이 멈추고 사람이 확인한 뒤 진행하며, 최종 반영도 사람이 승인합니다.
+
+## 부록 A. 과거 검증 표
+| 항목 | 점검 구간 2005~2015 | 채점 구간 2016~2026 |
 |---|---|---|
 | 판단 횟수 | {{design.n_calls:int}} | {{holdout.n_calls:int}} |
-| 성장↑ 국면 다음 달 주식−채권 | {{design.up_ex:pp}} | **{{holdout.up_ex:pp}}** |
-| 성장↓ 국면 다음 달 주식−채권 | {{design.down_ex:pp}} | **{{holdout.down_ex:pp}}** |
-| 두 국면 차이 (p값) | {{design.spread:pp}} (p={{design.spread_p:f2}}) | **{{holdout.spread:pp}} (p={{holdout.spread_p:f2}})** |
-| {{rule.window:int}}개월 방향 적중률 / 기저율 | {{design.hit_rate:pct}} / {{design.base_rate:pct}} | {{holdout.hit_rate:pct}} / {{holdout.base_rate:pct}} |
-| 샤프: 전략 / 60/40 / 평균비중 고정 | {{design.strat_sharpe:f2}} / {{design.b6040_sharpe:f2}} / {{design.static_sharpe:f2}} | {{holdout.strat_sharpe:f2}} / {{holdout.b6040_sharpe:f2}} / {{holdout.static_sharpe:f2}} |
-| 최대낙폭: 전략 / 60/40 | {{design.strat_mdd:pct}} / {{design.b6040_mdd:pct}} | {{holdout.strat_mdd:pct}} / {{holdout.b6040_mdd:pct}} |
-| 미래정보를 썼다면 연수익 차이 | {{design.leak_ann:pp}} | {{holdout.leak_ann:pp}} |
+| 성장↑ 판단 다음 달, 주식−채권 | {{design.up_ex:pp}} | {{holdout.up_ex:pp}} |
+| 성장↓ 판단 다음 달, 주식−채권 | {{design.down_ex:pp}} | {{holdout.down_ex:pp}} |
+| 두 경우의 차이 (p값) | {{design.spread:pp}} ({{design.spread_p:f2}}) | {{holdout.spread:pp}} ({{holdout.spread_p:f2}}) |
+| {{rule.window:int}}개월 방향 적중률 / 항상 같은 쪽을 찍었을 때 | {{design.hit_rate:pct}} / {{design.base_rate:pct}} | {{holdout.hit_rate:pct}} / {{holdout.base_rate:pct}} |
+| 샤프 지수: 규칙 / 60·40 / 평균 비중 고정 | {{design.strat_sharpe:f2}} / {{design.b6040_sharpe:f2}} / {{design.static_sharpe:f2}} | {{holdout.strat_sharpe:f2}} / {{holdout.b6040_sharpe:f2}} / {{holdout.static_sharpe:f2}} |
+| 최대 낙폭: 규칙 / 60·40 | {{design.strat_mdd:pct}} / {{design.b6040_mdd:pct}} | {{holdout.strat_mdd:pct}} / {{holdout.b6040_mdd:pct}} |
+| 나중에 고쳐진 숫자를 썼다면 연수익 차이 | {{design.leak_ann:pp}} | {{holdout.leak_ann:pp}} |
 
-**읽는 법 (결론, 2026-12-15 홀드아웃 실행 기준)**
-1. **국면 분류는 홀드아웃에서도 방향이 맞았다.** 성장↑ 국면 다음 달 주식은 채권보다 월 {{holdout.up_ex:pp}} 앞섰고, 성장↓ 국면에서는 {{holdout.down_ex:pp}}였다. 다만 p={{holdout.spread_p:f2}}라 통계적으로 확정할 수준은 아니다.
-2. **배분 규칙은 기준선을 이기지 못했다.** 설계 구간의 좋은 성과(샤프 {{design.strat_sharpe:f2}})는 홀드아웃에서 재현되지 않았다.
-3. **원인은 금융여건 경보였다.** 경보가 켜진 다음 달 주식−채권은 설계 구간에서 {{design.ex_stress:pp}}(경보가 도움)였지만, 홀드아웃에서는 {{holdout.ex_stress:pp}}였다. 즉 위기 직후 반등기에 주식을 줄였다. 2008년형 장기 위기에는 맞고, 2020년형 급반등에는 틀리는 구조다.
-4. **다음 개선 가설**: 경보를 "켜진 순간"이 아니라 "지속될 때"만 쓰는 방식. 홀드아웃은 이미 썼으므로, 이 가설은 앞으로의 라이브 판단에서만 검증한다.
+## 부록 B. 용어 풀이
+- **전년비**: 작년 같은 달과 비교한 증가율. 계절 효과(명절·휴가)를 없애려고 씁니다.
+- **표준편차**: 평소 변화가 어느 정도 크기인지 나타내는 단위. 2 이상이면 드문 변화, 3 이상이면 매우 드문 변화입니다.
+- **신용스프레드**: 회사채 금리 − 국채 금리. 시장이 불안할수록 커집니다.
+- **샤프 지수**: 수익을 변동성(흔들림)으로 나눈 값. 같은 수익이면 덜 흔들린 쪽이 높습니다.
+- **최대 낙폭**: 고점에서 가장 크게 떨어졌던 폭.
+- **p값**: 실제로는 아무 차이가 없는데 우연히 이만한 차이가 나올 확률. 작을수록 믿을 만합니다.
 
-## 검증 기록
-- V1 데이터: 원/달러를 ECOS와 FRED에서 따로 받아 날짜별 대조. ECOS 매매기준율이 전 영업일 기준이라는 시차를 찾아 맞춘 뒤 중앙 오차 {{v1.fx_median:pct2}}. 이상 변화일은 사람 검토 목록으로 분리(금리 결정일·금융위기일과 일치 확인).
-- V2 계산: 성과 지표를 별도 반복문으로 재계산해 일치 확인.
-- V3 주장: 이 리포트의 숫자는 전부 Fact Store에서 채웠고, 손으로 쓴 숫자가 있으면 발행이 막힙니다.
-- 규칙 결함 하나를 발견·수정(v0.2): 미국 신호가 배분에 반영되지 않던 문제. 홀드아웃 실행 전 수정, 변경 이력 공개.
-
-## 방법론의 한계 (한 번만)
-한국 거시지표는 과거 발표치 이력이 없어 최신 수정치에 발표 시차를 적용했고, 주식 수익은 배당을 뺀 KOSPI 가격지수, 채권 수익은 금리로 근사했습니다.
+## 방법의 한계
+한국 지표는 과거 발표 당시 숫자가 남아 있지 않아 최신 숫자에 발표 시차를 적용했습니다. 주식 수익은 배당을 뺀 KOSPI 지수, 채권 수익은 금리로 근사한 값입니다.
