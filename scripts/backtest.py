@@ -1,0 +1,60 @@
+"""의사 실시간 백테스트 실행 → outputs/<run_id>/ 와 Fact Store에 기록.
+사용: python scripts/backtest.py --period design|holdout"""
+import argparse
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pandas as pd
+
+from mra.backtest import asset_returns, hit_rate, perf, run, simulate
+from mra.config import DESIGN, HOLDOUT, PARAMS
+from mra.factstore import FactStore
+from mra import verify
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--period", choices=["design", "holdout"], required=True)
+    a = ap.parse_args()
+    start, end = DESIGN if a.period == "design" else HOLDOUT
+    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    run_id = f"{a.period}_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{git or 'nogit'}"
+    out = Path("outputs") / run_id
+    out.mkdir(parents=True)
+
+    st = FactStore("data/factstore.sqlite")
+    rets = asset_returns(st)
+    checks = [verify.v1_cross_source(st)] + [verify.v1_basic(st, s) for s in
+              ("K_CPI", "K_FX", "K_KOSPI", "K_GB3", "K_CD", "U_IP", "U_CREDIT")]
+
+    res = {}
+    for mode in ("vintage", "final"):
+        calls = run(st, start, end, mode=mode)
+        sim = simulate(calls, rets)
+        res[mode] = {"calls": calls, "sim": sim, "strat": perf(sim["strat"]),
+                     "b6040": perf(sim["b6040"]), "eq": perf(sim["eq"]), "hit": hit_rate(calls, rets)}
+        checks.append(verify.v2_recompute_perf(sim["strat"], res[mode]["strat"]))
+
+    v = res["vintage"]
+    facts = {
+        f"{a.period}.hit_rate": v["hit"]["hit_rate"], f"{a.period}.base_rate": v["hit"]["base_rate"],
+        f"{a.period}.hit_p": v["hit"]["p_value"], f"{a.period}.n_calls": v["hit"]["n"],
+        f"{a.period}.strat_sharpe": v["strat"]["sharpe"], f"{a.period}.b6040_sharpe": v["b6040"]["sharpe"],
+        f"{a.period}.strat_mdd": v["strat"]["mdd"], f"{a.period}.b6040_mdd": v["b6040"]["mdd"],
+        f"{a.period}.strat_ann": v["strat"]["ann_return"], f"{a.period}.b6040_ann": v["b6040"]["ann_return"],
+        f"{a.period}.leak_ann": res["final"]["strat"]["ann_return"] - v["strat"]["ann_return"],
+    }
+    for k, val in facts.items():
+        st.put_fact(k, val, "", k, "scripts/backtest.py", {"run_id": run_id, "params": PARAMS}, run_id)
+
+    pd.DataFrame([c.to_dict() for c in v["calls"]]).to_csv(out / "calls.csv", index=False)
+    v["sim"].to_csv(out / "monthly_returns.csv")
+    (out / "summary.json").write_text(json.dumps(
+        {"run_id": run_id, "facts": facts, "checks": checks, "params": PARAMS},
+        ensure_ascii=False, indent=2, default=str))
+    failed = [c for c in checks if c.get("fail")]
+    print(json.dumps(facts, ensure_ascii=False, indent=2))
+    print(f"검증 실패 {len(failed)}건" + (": " + ", ".join(c["check"] for c in failed) if failed else ""))
