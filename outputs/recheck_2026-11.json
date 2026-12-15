@@ -1,0 +1,19 @@
+{
+  "T": "2026-11-30",
+  "independent": {
+    "regime": "회복",
+    "g_k": 1,
+    "g_u": 1,
+    "infl": -1,
+    "stress": false
+  },
+  "ledger": {
+    "regime": "회복",
+    "g_k": 1,
+    "g_u": 1,
+    "infl": -1,
+    "stress": false
+  },
+  "match": true,
+  "diff": {}
+}
