@@ -28,14 +28,29 @@ if __name__ == "__main__":
     st.put_fact("v1.fx_median", v1["median_rel_diff"], "", "V1 원/달러 중앙 오차", "verify.v1_cross_source", {}, "report")
     from mra.config import PARAMS
     st.put_fact("rule.window", PARAMS["window"], "개월", "방향 판단 창", "mra/config.py", {}, "report")
-    # 외부 대조값(V1): 산업통상자원부 2026년 10월 수출입동향 보도(언론 인용) — 사람이 확인 후 등록
+    # 외부 대조값(V1, 사람이 확인 후 등록). 해석 단락에서 {{ext.exp_2026_10:comma}}로 참조
     st.put_fact("ext.exp_2026_10", 1153, "억 달러", "2026년 10월 수출(정부 발표)",
                 "https://www.koreancenter.or.kr/news/articleView.html?idxno=1432880", {}, "report")
     facts = st.all_facts()
     row = next(r for r in csv.DictReader(open("ledger/live_calls.csv", encoding="utf-8")) if r["T"] == str(T.date()))
+    tag = f"live.{T:%Y-%m}"
+    dir_g = lambda v: {"1": "개선", "-1": "악화"}.get(v, "보합")
+    names = {"k_exp_yoy": "한국 수출 전년비", "u_ip_yoy": "미국 산업생산 전년비", "k_cpi_yoy": "한국 소비자물가 전년비"}
+    mover = max(names, key=lambda k: abs(facts[f"{tag}.{k}_z"]))
+    up = facts[f"{tag}.{mover}_3m"] > facts[f"{tag}.{mover}_prev3m"]
     labels = {"month": f"{T:%Y년 %m월} 말", "regime": row["regime"], "confidence": row["confidence"],
+              "g_k": dir_g(row["g_k"]), "g_u": dir_g(row["g_u"]),
+              "infl": "상승" if row["infl"] == "1" else "둔화",
+              "stress": "경보" if row["stress"] == "True" else "경보 없음",
+              "mover_name": names[mover], "mover_dir": "높아졌습니다" if up else "낮아졌습니다",
               "run": __import__("subprocess").run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()}
     tpl = Path("templates/monthly_report.md").read_text(encoding="utf-8")
+    # 분석 에이전트가 쓴 해석(있으면). 숫자는 {{fact_id}}로만 쓸 수 있고 같은 V3 검증을 받는다.
+    com = Path(f"outputs/commentary_{T:%Y-%m}.md")
+    if com.exists():
+        part = "## 이번 달 해석 (분석 에이전트 작성)\n" + com.read_text(encoding="utf-8").strip() + "\n\n"
+        tpl = tpl.replace("## 이 규칙은 믿을 만한가", part + "## 이 규칙은 믿을 만한가")
+    tpl = tpl.replace("{{live.MOVER", "{{live." + mover)
     tpl_resolved = tpl.replace("{{live.", f"{{{{live.{T:%Y-%m}.")
 
     checks = [verify.v3_claims(tpl_resolved, facts)]

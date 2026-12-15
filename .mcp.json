@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "ecos": {"command": "python3", "args": ["-m", "mcp_servers.ecos_server"]},
+    "factstore": {"command": "python3", "args": ["-m", "mcp_servers.factstore_server"], "env": {"FACTSTORE_DB": "data/factstore.sqlite"}}
+  }
+}

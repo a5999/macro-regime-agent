@@ -30,6 +30,8 @@ if __name__ == "__main__":
         snap[key] = (float(m.iloc[-1]), str(m.index[-1]))
         snap[key + "_3m"] = (float(m.iloc[-3:].mean()), str(m.index[-1]))
         snap[key + "_prev3m"] = (float(m.iloc[-6:-3].mean()), str(m.index[-4]))
+        d = m.rolling(3).mean() - m.rolling(3).mean().shift(3)
+        snap[key + "_z"] = (float(d.iloc[-1] / d.std()), "변화 크기(표준화)")
     cr = to_monthly(as_of(st, "U_CREDIT", T)).dropna()
     snap["credit"] = (float(cr.iloc[-1]), str(cr.index[-1]))
     snap["credit_p80"] = (float(cr.iloc[-37:-1].quantile(0.8)), "직전 36개월")
