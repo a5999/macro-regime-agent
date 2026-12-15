@@ -1,0 +1,2 @@
+T,regime,confidence,g_k,g_u,infl,stress,credit_alarm,fx_alarm,weights,scored
+2026-11-30,회복,상,1,1,-1,False,False,False,"[0.8, 0.2, 0.0]",

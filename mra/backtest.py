@@ -99,3 +99,24 @@ def static_mix(sim: pd.DataFrame) -> pd.Series:
     성과는 국면 판단(타이밍)이 아니라 자산 구성 덕분이다."""
     we, wb, wc = sim["w_eq"].mean(), sim["w_bd"].mean(), sim["w_cs"].mean()
     return we * sim["eq"] + wb * sim["bd"] + wc * sim["r_cs"]
+
+
+def regime_spread(sim: pd.DataFrame) -> dict:
+    """성장↑ 국면(회복·확장)과 성장↓ 국면(스태그·둔화)의 다음 달 '주식−채권' 수익 차이.
+    Welch t 통계량, p값은 정규근사(양측)."""
+    ex = sim["eq"] - sim["bd"]
+    up = ex[sim["regime"].isin(["회복", "확장"])]
+    dn = ex[sim["regime"].isin(["스태그", "둔화"])]
+    diff = up.mean() - dn.mean()
+    se = math.sqrt(up.var(ddof=1) / len(up) + dn.var(ddof=1) / len(dn))
+    t = diff / se
+    p = math.erfc(abs(t) / math.sqrt(2))
+    return {"up_mean": up.mean(), "down_mean": dn.mean(), "diff": diff, "t": t, "p": p,
+            "n_up": len(up), "n_down": len(dn)}
+
+
+def stress_effect(calls, sim: pd.DataFrame) -> dict:
+    """경보가 켜진 달 다음 달의 '주식−채권' 평균. 양수면 경보가 반등기에 주식을 줄였다는 뜻."""
+    flag = pd.Series({pd.Period(c.T, freq="M") + 1: c.stress for c in calls}).reindex(sim.index).fillna(False).astype(bool)
+    ex = sim["eq"] - sim["bd"]
+    return {"n_stress": int(flag.sum()), "ex_stress": ex[flag].mean(), "ex_calm": ex[~flag].mean()}

@@ -57,12 +57,14 @@ def v2_recompute_perf(r: pd.Series, reported: dict, tol=1e-9):
     return {"check": "V2 성과 재계산", "fail": int(sum(d > tol for d in diffs.values())), "diffs": diffs}
 
 
-NUM = re.compile(r"\{\{\s*([A-Za-z0-9_.:-]+)\s*\}\}")
+NUM = re.compile(r"\{\{\s*([A-Za-z0-9_.-]+)(?::[a-z0-9]+)?\s*\}\}")
+LABEL = re.compile(r"\{\{\s*label:([a-z_]+)\s*\}\}")
 RAW_NUM = re.compile(r"(?<![\w{.])[-+]?\d+(?:\.\d+)?\s*(?:%|%p|개월|건|배)")
 
 
 def v3_claims(template: str, facts: dict):
     """템플릿 안 숫자는 모두 {{fact_id}}여야 한다. 손으로 쓴 숫자와 없는 fact_id를 잡는다."""
+    template = LABEL.sub("", template)
     missing = [f for f in NUM.findall(template) if f not in facts]
     stripped = NUM.sub("", template)
     raw = RAW_NUM.findall(stripped)

@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
 
-from mra.backtest import asset_returns, hit_rate, perf, run, simulate, static_mix
+from mra.backtest import asset_returns, hit_rate, perf, run, simulate, static_mix, regime_spread, stress_effect
 from mra.config import DESIGN, HOLDOUT, PARAMS
 from mra.factstore import FactStore
 from mra import verify
@@ -21,6 +21,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     start, end = DESIGN if a.period == "design" else HOLDOUT
     git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "mra", "scripts"]).returncode:
+        git += "-dirty"   # 커밋되지 않은 코드 변경이 있는 실행
     run_id = f"{a.period}_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{git or 'nogit'}"
     out = Path("outputs") / run_id
     out.mkdir(parents=True)
@@ -37,7 +39,8 @@ if __name__ == "__main__":
         res[mode] = {"calls": calls, "sim": sim, "strat": perf(sim["strat"]),
                      "b6040": perf(sim["b6040"]), "eq": perf(sim["eq"]), "static": perf(static_mix(sim)),
                      "hit": hit_rate(calls, rets),
-                     "avg_w": [float(sim[c].mean()) for c in ("w_eq", "w_bd", "w_cs")]}
+                     "avg_w": [float(sim[c].mean()) for c in ("w_eq", "w_bd", "w_cs")],
+                     "spread": regime_spread(sim), "stress_fx": stress_effect(calls, sim)}
         checks.append(verify.v2_recompute_perf(sim["strat"], res[mode]["strat"]))
 
     v = res["vintage"]
@@ -51,6 +54,11 @@ if __name__ == "__main__":
         f"{a.period}.static_ann": v["static"]["ann_return"],
         f"{a.period}.avg_w_eq": v["avg_w"][0], f"{a.period}.avg_w_bd": v["avg_w"][1], f"{a.period}.avg_w_cs": v["avg_w"][2],
         f"{a.period}.eq_ann": v["eq"]["ann_return"], f"{a.period}.eq_mdd": v["eq"]["mdd"],
+        f"{a.period}.up_ex": v["spread"]["up_mean"], f"{a.period}.down_ex": v["spread"]["down_mean"],
+        f"{a.period}.spread": v["spread"]["diff"], f"{a.period}.spread_t": v["spread"]["t"],
+        f"{a.period}.spread_p": v["spread"]["p"],
+        f"{a.period}.n_stress": v["stress_fx"]["n_stress"], f"{a.period}.ex_stress": v["stress_fx"]["ex_stress"],
+        f"{a.period}.ex_calm": v["stress_fx"]["ex_calm"],
         f"{a.period}.leak_ann": res["final"]["strat"]["ann_return"] - v["strat"]["ann_return"],
     }
     for k, val in facts.items():
