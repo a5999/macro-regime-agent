@@ -21,7 +21,12 @@ def asset_returns(store, p=PARAMS) -> pd.DataFrame:
     eq = kospi.pct_change()
     bd = gb3.shift(1) / 12.0 - p["bond_duration"] * (gb3 - gb3.shift(1))
     cs = cd.shift(1) / 12.0
-    return pd.DataFrame({"eq": eq, "bd": bd, "cs": cs}).dropna()
+    out = pd.DataFrame({"eq": eq, "bd": bd, "cs": cs}).dropna()
+    # 아직 끝나지 않은 달(자료 마지막 날이 그 달 마지막 영업일 전)은 수익 계산에서 뺀다
+    last_day = final(store, "K_KOSPI").index.max()
+    if last_day < (last_day + pd.offsets.BMonthEnd(0)) and last_day.to_period("M") in out.index:
+        out = out.drop(last_day.to_period("M"))
+    return out
 
 
 def run(store, start, end, mode="vintage", p=PARAMS):
