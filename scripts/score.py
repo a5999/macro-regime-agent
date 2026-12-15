@@ -24,7 +24,7 @@ if __name__ == "__main__":
         w.writerows(new)
     done = [r for r in new if r.get("scored")]
     hits = sum(int(r["hit"]) for r in done)
-    st.put_fact("live.n_scored", len(done), "건", "채점 끝난 라이브 판단 수", "scripts/score.py", {}, "score")
-    st.put_fact("live.n_total", len(new), "건", "기록된 라이브 판단 수", "scripts/score.py", {}, "score")
-    st.put_fact("live.hits", hits, "건", "라이브 적중 수", "scripts/score.py", {}, "score")
+    st.put_fact("ledger.n_scored", len(done), "건", "채점 끝난 라이브 판단 수", "scripts/score.py", {}, "score")
+    st.put_fact("ledger.n_total", len(new), "건", "기록된 라이브 판단 수", "scripts/score.py", {}, "score")
+    st.put_fact("ledger.hits", hits, "건", "라이브 적중 수", "scripts/score.py", {}, "score")
     print(f"라이브 판단 {len(new)}건, 채점 {len(done)}건, 적중 {hits}건")

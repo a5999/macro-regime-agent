@@ -32,6 +32,10 @@ if __name__ == "__main__":
             ok = False
             break
     log["ok"] = ok
-    out = ROOT / "outputs" / f"run_log_{T[:7]}.json"
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    log["started_utc"] = stamp
+    (ROOT / "outputs" / "run_logs").mkdir(exist_ok=True)
+    (ROOT / "outputs" / "run_logs" / f"{T[:7]}_{stamp}.json").write_text(json.dumps(log, ensure_ascii=False, indent=2))
+    out = ROOT / "outputs" / f"run_log_{T[:7]}.json"   # 최신 시도. 성공·실패 모든 시도는 run_logs/에 남는다
     out.write_text(json.dumps(log, ensure_ascii=False, indent=2))
     sys.exit(0 if ok else 1)
