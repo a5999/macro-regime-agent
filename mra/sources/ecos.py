@@ -1,5 +1,6 @@
 """한국은행 ECOS Open API 클라이언트. 키는 환경변수 ECOS_API_KEY에서만 읽는다."""
 import os
+import time
 
 import requests
 
@@ -15,9 +16,19 @@ def _key():
 def statistic_search(stat_code, cycle, start, end, item="", n=100000):
     """cycle: D(YYYYMMDD) / M(YYYYMM) / Q / A. 반환: (rows, raw_bytes)."""
     url = f"{BASE}/StatisticSearch/{_key()}/json/kr/1/{n}/{stat_code}/{cycle}/{start}/{end}/{item}"
-    r = requests.get(url, timeout=60)
-    r.raise_for_status()
-    js = r.json()
+    for attempt in range(4):           # 호출 제한·일시 오류 시 30·60·120초 쉬고 재시도
+        try:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            js = r.json()
+            code = js.get("RESULT", {}).get("CODE", "")
+            if code and code != "INFO-200" and attempt < 3 and "100" not in code:
+                raise RuntimeError(code)
+            break
+        except (requests.RequestException, RuntimeError, ValueError):
+            if attempt == 3:
+                raise
+            time.sleep(30 * 2 ** attempt)
     if "StatisticSearch" not in js:
         raise RuntimeError(f"ECOS 오류: {js.get('RESULT', js)}")
     rows = js["StatisticSearch"]["row"]

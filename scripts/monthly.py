@@ -17,7 +17,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     T = pd.Timestamp(a.T) if a.T else (pd.Timestamp.today().to_period("M") - 1).to_timestamp(how="end").normalize()
     T = T.strftime("%Y-%m-%d")
-    steps = [("수집", ["scripts/fetch.py"]), ("라이브 판단", ["scripts/live.py", "--T", T]),
+    (ROOT / "data").mkdir(exist_ok=True)
+    steps = [("백테스트 숫자 복원", ["scripts/restore_facts.py"]), ("수집", ["scripts/fetch.py"]), ("라이브 판단", ["scripts/live.py", "--T", T]),
              ("채점", ["scripts/score.py"]), ("리포트·V3", ["scripts/report.py", "--T", T])]
     log = {"T": T, "steps": []}
     ok = True
