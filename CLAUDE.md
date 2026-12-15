@@ -7,9 +7,9 @@
 2. **자동 검증 1**: `python3 scripts/monthly.py` (복원 → 수집 → 판단 기록 → 채점 → 리포트·V3). 실패하면 실패 로그만 커밋하고 PR 본문에 실패 단계를 적는다.
 3. **독립 재계산과 관문**: `python3 scripts/recheck.py --T <T>`, `python3 scripts/gate.py --T <T>`
 4. **사람 중간 확인 (HITL 1)**: recheck가 불일치이거나 gate가 exit 2이면 여기서 멈춘다.
-   이 스레드에서 준오에게 `outputs/gate_<YYYY-MM>.json` 항목을 그대로 보여 주고 decision card로
+   이 스레드에서 준오에게 `outputs/gate_<YYYY-MM>.json`의 `stop` 항목을 그대로 보여 주고 decision card로
    "계속 진행 / 보류(이번 달 발행 안 함)"를 묻는다. 답을 받기 전에는 5단계로 넘어가지 않는다.
-   답은 PR 본문 '중간 확인' 칸에 그대로 적는다. 보류면 실패 로그와 gate 파일만 커밋하고 초안 PR을 연다.
+   `notice` 항목은 멈추지 않고 PR 본문에만 적는다. 답은 PR 본문 '중간 확인' 칸에 그대로 적는다. 보류면 실패 로그와 gate 파일만 커밋하고 초안 PR을 연다.
 5. **analyst** 서브에이전트 → `outputs/commentary_<YYYY-MM>.md` → `python3 scripts/report.py --T <T>` (V3 통과 필수)
 6. **verifier**(1차) 서브에이전트 → `outputs/review_<YYYY-MM>.md`.
    FAIL이면 analyst에게 FAIL 사유만 전달해 한 번 고치게 하고 verifier를 한 번 더 돌린다(최대 2회).
