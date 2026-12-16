@@ -1,0 +1,69 @@
+{
+  "T": "2026-11-30",
+  "steps": [
+    {
+      "step": "백테스트 숫자 복원",
+      "sec": 0.1,
+      "rc": 0,
+      "tail": [
+        "대표 백테스트 숫자 54개 복원"
+      ]
+    },
+    {
+      "step": "수집",
+      "sec": 64.1,
+      "rc": 0,
+      "tail": [
+        "U_CREDIT     6483줄  sha256=23ee968a7b45",
+        "U_CURVE      6490줄  sha256=cfa3935f4f0c",
+        "U_KRWUSD     6503줄  sha256=0ee904af6d24"
+      ]
+    },
+    {
+      "step": "라이브 판단",
+      "sec": 0.7,
+      "rc": 0,
+      "tail": [
+        "2026-11-30 판단은 이미 기록돼 있어 덮어쓰지 않습니다.",
+        "{\"k_exp_yoy\": 93.929, \"k_exp_yoy_3m\": 82.185, \"k_exp_yoy_prev3m\": 62.215, \"k_exp_yoy_z\": 2.058, \"k_cpi_yoy\": 2.819, \"k_cpi_yoy_3m\": 2.93, \"k_cpi_yoy_prev3m\": 3.031, \"k_cpi_yoy_z\": -0.172, \"u_ip_yoy\": 1.659, \"u_ip_yoy_3m\": 1.492, \"u_ip_yoy_prev3m\": 1.023, \"u_ip_yoy_z\": 0.179, \"credit\": 1.58, \"credit_p80\": 1.75, \"fx_3m\": -2.572, \"fx\": 1341.1, \"w_eq\": 80.0, \"w_bd\": 20.0, \"w_cs\": 0.0}"
+      ]
+    },
+    {
+      "step": "채점",
+      "sec": 0.5,
+      "rc": 0,
+      "tail": [
+        "라이브 판단 1건, 채점 0건, 적중 0건"
+      ]
+    },
+    {
+      "step": "리포트·V3",
+      "sec": 0.5,
+      "rc": 0,
+      "tail": [
+        "{'check': 'V3 주장-숫자 대조', 'fail': 0, 'missing_fact_ids': [], 'hand_typed_numbers': []}",
+        "{'check': 'V3 결론 필수 칸', 'fail': 0, 'missing': []}",
+        "발행: outputs/report_2026-11.md"
+      ]
+    },
+    {
+      "step": "차트",
+      "sec": 1.9,
+      "rc": 0,
+      "tail": [
+        "차트: ['c1_regime_history.png', 'c2_indicators.png', 'c3_backtest.png', 'c4_regime_bars.png']"
+      ]
+    },
+    {
+      "step": "PDF·V3",
+      "sec": 1.4,
+      "rc": 0,
+      "tail": [
+        "V3-PDF 통과: 출처 없는 숫자 0개",
+        "PDF: outputs/pdf/매크로국면리포트_2026-11.pdf"
+      ]
+    }
+  ],
+  "ok": true,
+  "started_utc": "20261216T144436Z"
+}

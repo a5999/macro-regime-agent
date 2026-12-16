@@ -3,3 +3,7 @@ numpy
 requests
 mcp>=2.3
 pytest
+matplotlib
+reportlab
+koreanize-matplotlib
+pypdf

@@ -11,12 +11,14 @@
    "계속 진행 / 보류(이번 달 발행 안 함)"를 묻는다. 답을 받기 전에는 5단계로 넘어가지 않는다.
    `notice` 항목은 멈추지 않고 PR 본문에만 적는다. 답은 PR 본문 '중간 확인' 칸에 그대로 적는다. 보류면 실패 로그와 gate 파일만 커밋하고 초안 PR을 연다.
 5. **analyst** 서브에이전트 → `outputs/commentary_<YYYY-MM>.md` → `python3 scripts/report.py --T <T>` (V3 통과 필수)
+   → `python3 scripts/charts.py --T <T>` → `python3 scripts/pdf_report.py --T <T>` (PDF 안 숫자 출처 검사 V3-PDF 통과 필수)
 6. **verifier**(1차) 서브에이전트 → `outputs/review_<YYYY-MM>.md`.
    FAIL이면 analyst에게 FAIL 사유만 전달해 한 번 고치게 하고 verifier를 한 번 더 돌린다(최대 2회).
 7. **rechecker**(2차) 서브에이전트 → `outputs/recheck_<YYYY-MM>.md`
 8. `python3 scripts/ai_case.py`
 9. 커밋·푸시 후 `.github/pull_request_template.md` 양식으로 **초안(draft) PR**을 연다. 체크박스는 비워 둔다.
-10. **사람 최종 확인 (HITL 2)**: 준오가 체크리스트를 모두 체크하고 Ready → 병합. 에이전트는 병합하지 않는다.
+10. **PDF 전달**: `outputs/pdf/매크로국면리포트_<YYYY-MM>.pdf`를 `/mnt/project-files/portfolio-project/monthly/`에 복사하고, 이 스레드의 마지막 메시지에 그 파일을 첨부(attached_outputs)해 준오에게 보낸다. 메시지 첫 줄은 이번 달 국면·확신도, 다음 줄은 PR 링크.
+11. **사람 최종 확인 (HITL 2)**: 준오가 체크리스트를 모두 체크하고 Ready → 병합. 에이전트는 병합하지 않는다.
 
 서브에이전트에게 지시할 때는 `docs/프롬프트_양식.md`의 양식을 쓴다.
 

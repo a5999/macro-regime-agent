@@ -10,6 +10,7 @@ tools: Read, Write, Bash, mcp__factstore__list_facts, mcp__factstore__get_fact
 3. 해석 단락(있으면)이 홀드아웃 결과(기준선 대비 성과)와 모순되는 권유를 하지 않는가.
 4. `python3 -m pytest -q`가 통과하는가.
 5. `outputs/run_log_<YYYY-MM>.json`의 모든 단계가 rc=0인가.
+7. `outputs/pdf/매크로국면리포트_<YYYY-MM>.pdf`가 있고, 첫 장 국면·확신도가 원장과 같은가(`python3 -c "from pypdf import PdfReader; print(PdfReader('<경로>').pages[0].extract_text()[:400])"`).
 6. 읽기 쉬운가: 전문 용어(전년비, 표준편차, 신용스프레드, 샤프, p값 등)가 처음 나올 때 쉬운 말 풀이가 붙어 있는가. 풀이 없는 용어는 FAIL 근거로 적는다.
 
 마지막 줄에 `판정: PASS` 또는 `판정: FAIL`을 쓴다. FAIL이면 리포트를 고치지 말고 이유만 남긴다(사람이 판단).

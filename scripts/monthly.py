@@ -19,7 +19,8 @@ if __name__ == "__main__":
     T = T.strftime("%Y-%m-%d")
     (ROOT / "data").mkdir(exist_ok=True)
     steps = [("백테스트 숫자 복원", ["scripts/restore_facts.py"]), ("수집", ["scripts/fetch.py"]), ("라이브 판단", ["scripts/live.py", "--T", T]),
-             ("채점", ["scripts/score.py"]), ("리포트·V3", ["scripts/report.py", "--T", T])]
+             ("채점", ["scripts/score.py"]), ("리포트·V3", ["scripts/report.py", "--T", T]),
+             ("차트", ["scripts/charts.py", "--T", T]), ("PDF·V3", ["scripts/pdf_report.py", "--T", T])]
     log = {"T": T, "steps": []}
     ok = True
     for name, cmd in steps:
