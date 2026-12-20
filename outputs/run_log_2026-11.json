@@ -11,17 +11,17 @@
     },
     {
       "step": "수집",
-      "sec": 64.1,
+      "sec": 46.1,
       "rc": 0,
       "tail": [
-        "U_CREDIT     6483줄  sha256=23ee968a7b45",
-        "U_CURVE      6490줄  sha256=cfa3935f4f0c",
+        "U_CREDIT     6486줄  sha256=4f36deddfa5e",
+        "U_CURVE      6493줄  sha256=3f4f7af7f870",
         "U_KRWUSD     6503줄  sha256=0ee904af6d24"
       ]
     },
     {
       "step": "라이브 판단",
-      "sec": 0.7,
+      "sec": 0.5,
       "rc": 0,
       "tail": [
         "2026-11-30 판단은 이미 기록돼 있어 덮어쓰지 않습니다.",
@@ -30,7 +30,7 @@
     },
     {
       "step": "채점",
-      "sec": 0.5,
+      "sec": 0.4,
       "rc": 0,
       "tail": [
         "라이브 판단 1건, 채점 0건, 적중 0건"
@@ -38,7 +38,7 @@
     },
     {
       "step": "리포트·V3",
-      "sec": 0.5,
+      "sec": 0.4,
       "rc": 0,
       "tail": [
         "{'check': 'V3 주장-숫자 대조', 'fail': 0, 'missing_fact_ids': [], 'hand_typed_numbers': []}",
@@ -48,7 +48,7 @@
     },
     {
       "step": "차트",
-      "sec": 1.9,
+      "sec": 2.1,
       "rc": 0,
       "tail": [
         "차트: ['c1_regime_history.png', 'c2_indicators.png', 'c3_backtest.png', 'c4_regime_bars.png']"
@@ -56,7 +56,7 @@
     },
     {
       "step": "PDF·V3",
-      "sec": 1.4,
+      "sec": 1.0,
       "rc": 0,
       "tail": [
         "V3-PDF 통과: 출처 없는 숫자 0개",
@@ -65,5 +65,5 @@
     }
   ],
   "ok": true,
-  "started_utc": "20261216T144436Z"
+  "started_utc": "20261220T015132Z"
 }
